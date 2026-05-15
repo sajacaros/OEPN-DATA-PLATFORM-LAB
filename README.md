@@ -2,7 +2,7 @@
 
 Palantir Foundry/AIP의 핵심 아이디어를 오픈소스 도구로 작게 재현해 보는 실습 프로젝트입니다.
 
-이 저장소는 특정 제품을 그대로 복제하려는 목적이 아니라, Palantir를 이해할 때 자주 등장하는 개념인 **open table format**, **catalog**, **federated query**, **data product**, **ontology**, **action loop**를 손으로 만져 보기 위한 학습용 랩입니다.
+이 저장소는 특정 제품을 그대로 복제하려는 목적이 아니라, Palantir를 이해할 때 자주 등장하는 개념인 **open table format**, **catalog**, **federated query**, **data product**, **ontology**, **action loop**, **metadata lineage**를 손으로 만져 보기 위한 학습용 랩입니다.
 
 ## 시나리오
 
@@ -10,7 +10,7 @@ Palantir Foundry/AIP의 핵심 아이디어를 오픈소스 도구로 작게 재
 |---|---|---|
 | A. PyIceberg + DuckDB | 로컬 파일 기반 Iceberg 테이블을 직접 만들고, 스냅샷·시간여행·스키마/파티션 진화를 이해하는 시나리오 | `iceberg-lab/` |
 | B. Trino + Iceberg + PostgreSQL | Trino로 PostgreSQL 원천 DB를 연합 조회하고, 그 결과를 Iceberg 데이터 제품으로 만든 뒤 DuckDB가 같은 테이블을 읽는 상호운용 시나리오 | `iceberg-lab-b/` |
-| C. Mini Ontology | 데이터 테이블을 `Store`, `DailyStoreSales`, `StoreAction` 같은 운영 객체와 액션으로 감싸 Palantir Ontology의 감각을 이해하는 시나리오 | `iceberg-lab-c/` |
+| C. Mini Ontology + DataHub | 데이터 테이블을 `Store`, `DailyStoreSales`, `StoreAction` 같은 운영 객체와 액션으로 감싸고, DataHub에 dataset/schema/lineage를 발행해 Palantir Ontology와 메타데이터 카탈로그의 감각을 이해하는 시나리오 | `iceberg-lab-c/` |
 
 ## 문서 보기
 
@@ -98,22 +98,26 @@ python step9_reset.py
 
 ### 시나리오 C
 
-시나리오 B가 만든 Trino/PostgreSQL/Iceberg 환경을 재사용합니다. 먼저 B의 `step1`, `step3`, 가능하면 `step6`까지 실행되어 있어야 합니다.
+시나리오 B가 만든 Trino/PostgreSQL/Iceberg 환경을 재사용합니다. 먼저 B의 `step1`, `step3`, 가능하면 `step6`까지 실행되어 있어야 합니다. DataHub를 함께 보려면 DataHub Docker도 떠 있어야 합니다.
 
 ```bash
 cd iceberg-lab-c
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 
 python step1_define_ontology.py
 python step2_resolve_objects.py
 python step3_find_action_candidates.py
 python step4_run_action.py
 python step5_verify_action_loop.py
+python step6_publish_to_datahub.py
 ```
 
 정리:
 
 ```bash
-python step6_reset_actions.py
+python step7_reset_actions.py
 ```
 
 ## 환경 변수
@@ -122,9 +126,12 @@ python step6_reset_actions.py
 
 ```env
 TRINO_BASE_URL=http://localhost:18080
+DATAHUB_GMS_URL=http://localhost:8080
 ```
 
 `TRINO_BASE_URL`은 시나리오 B/C의 Python 스크립트가 Trino에 접속할 때 사용합니다. 기본 포트를 그대로 쓰면 수정할 필요가 없습니다.
+
+`DATAHUB_GMS_URL`은 시나리오 C의 DataHub 발행 스크립트가 DataHub GMS에 접속할 때 사용합니다. DataHub UI는 일반적으로 `http://localhost:9002`에서 확인합니다. 인증이 켜져 있다면 `.env`에 `DATAHUB_TOKEN`을 추가하세요.
 
 ## 핵심 개념
 
@@ -143,6 +150,10 @@ Trino는 여러 데이터 소스를 catalog로 붙이고 하나의 SQL 엔진에
 ### Ontology
 
 Ontology는 물리 테이블을 그대로 노출하는 대신, 운영자가 이해하는 객체와 관계, 액션으로 감싸는 의미 계층입니다. 시나리오 C는 `Store` 객체를 중심으로 매출 상태와 액션 로그를 연결합니다.
+
+### DataHub
+
+DataHub는 dataset, schema, lineage, custom properties를 관리하는 오픈소스 metadata catalog입니다. 시나리오 C에서는 Mini Ontology가 만든 운영 객체/액션 흐름을 DataHub에 발행해 `orders + stores -> store_sales -> store_action_log` lineage를 눈으로 확인합니다.
 
 ## 저장소 구조
 
@@ -178,4 +189,3 @@ iceberg-lab/warehouse/
 ```
 
 시나리오 B의 `minioadmin`, `open_data_lab` 같은 값은 로컬 Docker 실습용 demo credential입니다. 실제 환경에 재사용하지 마세요.
-
