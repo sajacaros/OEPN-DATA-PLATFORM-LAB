@@ -1,0 +1,41 @@
+.env
+.env.*
+!.env.example
+
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.venv/
+venv/
+env/
+.python-version
+
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+neo4j_data/
+pg_data/
+
+# Local lab outputs
+iceberg-lab/catalog.db
+iceberg-lab/data/
+iceberg-lab/warehouse/
+iceberg-lab-b/.venv/
+iceberg-lab-c/.venv/
+
+# Local Docker/data volumes if created in the repo
+postgres-data/
+minio-data/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local assistant/tooling state
+.claude/

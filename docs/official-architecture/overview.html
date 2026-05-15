@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01. Overview — Open Data Platform Lab</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <article class="page">
+    <p class="breadcrumb">Architecture Center / <strong>Overview</strong></p>
+    <span class="page-tag">01 · OVERVIEW</span>
+    <h1>개요</h1>
+
+    <p>
+      Palantir의 소프트웨어는 처음부터 고객의 가장 까다로운 미션을 통해 다듬어져 왔다.
+      대테러(counterterrorism)라는 초기 영역에서 출발한 Palantir의 적용 범위는 이제 헬스케어, 조선, 에너지 생산, 보험에 이르기까지
+      <strong>50개 이상의 산업 버티컬</strong>로 확장되었으며, 이는 사실상 서구권의 거의 모든 핵심 운영 영역을 아우른다.
+    </p>
+
+    <p>
+      Palantir의 플랫폼과 오퍼링은 <strong>Forward Deployed Engineering</strong>이라는 방법론을 통해 끊임없이 발전한다.
+      이 방식은 신경망의 <em>역전파(backpropagation)</em>를 인간 조직에 옮겨 놓은 것에 비유된다. 현장에 배치된 엔지니어 팀이
+      문제와 최대한 가까운 거리에서 일하면서 코어 엔지니어링 팀과 협력해, 피드백을 끈질기게 종합하고 새 기능을 빠르게 출시한다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/overview-fde-feedback.png" alt="Illustration of FDEs sending feedback from the field." loading="lazy">
+      <div class="diagram-caption">현장에 배치된 FDE가 피드백을 보내는 모습</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/overview/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>Palantir의 플랫폼</h2>
+
+    <p>
+      Palantir는 모든 산업 영역에서 <strong>AIP, Foundry, Apollo</strong>라는 세 개의 플랫폼으로 구성된 공통 아키텍처 위에서 운영된다.
+      이 세 플랫폼은 함께 작동하면서 <em>엔터프라이즈 운영체제(enterprise operating system)</em>로서 기능하도록 설계되었다.
+      <strong>Foundry</strong>는 핵심 데이터 운영 플랫폼이고, <strong>AIP</strong>는 생성형 AI 플랫폼이며,
+      <strong>Apollo</strong>는 이 둘을 떠받치는 지속적 배포(continuous delivery) 플랫폼이다.
+    </p>
+
+    <p>
+      AIP와 Foundry는 합쳐서 <strong>300개 이상의 마이크로서비스와 자산</strong>으로 구성되며, 이들은 모두 고가용성·오토스케일링
+      컴퓨트 메시(compute mesh) 위에서 돌아간다. 그 아래에는 모든 구성요소에 엄격한 보안 자세를 강제하는 <strong>제로 트러스트(zero-trust)</strong>
+      보안 인프라가 깔려 있다. 예를 들어, 지능형 지속 위협(APT)을 방어하기 위해 노드를 공격적으로 재순환시키는 식이다.
+    </p>
+
+    <p>
+      국방·정보 분야의 도메인 특화 오퍼링이나, 점점 풍부해지는 병원 운영(Hospital Operations) 애플리케이션군과 같은 솔루션들은
+      AIP와 Foundry의 토대 위에서 그 역량을 확장한 것이다. 이처럼 복잡한 기반 서비스와 운영 오퍼링의 오케스트레이션은
+      Apollo의 <strong>자율적인 소프트웨어 배포 방식</strong>이 있어야만 가능하다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/overview-platforms-and-products.png" alt="Illustration of the relationship between AIP, Foundry, Apollo, and Palantir's products." loading="lazy">
+      <div class="diagram-caption">AIP, Foundry, Apollo, 그리고 Palantir 제품들의 관계</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/overview/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>Ontology 시스템</h2>
+
+    <p>
+      Palantir 아키텍처의 심장은 <strong>Ontology 시스템</strong>이다. Ontology는 엔터프라이즈의
+      <strong>데이터, 로직, 액션, 보안 정책</strong>을, 인간과 AI 에이전트 모두가 다룰 수 있는 직관적인 표현으로 통합한다.
+    </p>
+
+    <p>
+      공급망의 맥락에서 보면, Ontology는 수십 개에 달하는 파편화된 ERP, MES, CRM, 고객, 엣지 데이터 등 다양한 소스를
+      운영 세계를 구성하는 핵심 개념들 ― 즉 제조 공장, 생산 라인, 고객 주문 같은 <strong>"명사(noun)"</strong>들의 공통 집합으로
+      통합하는 데 사용될 수 있다.
+    </p>
+
+    <p>
+      이 "명사"들은 워크플로우 전반에서 오케스트레이션되어야 하는 행위인 <strong>"동사(verb)"</strong>들과 결합된다.
+      예를 들어 구매 주문을 업데이트하거나, 유통 전략을 변경하거나, 공급 중단 상황에 어떻게 대응할지 평가하기 위해
+      다단계 시뮬레이션을 실행하는 행위가 여기에 해당한다.
+    </p>
+
+    <p>
+      각각의 명사와 동사는 다양한 형태의 로직으로 구동될 수 있다. 비즈니스 룰, 머신러닝 모델, 최적화 알고리즘은 물론,
+      여러 컴퓨팅 환경에 걸친 여러 엔진을 체인으로 묶은 복합 계산까지 포함된다.
+    </p>
+
+    <p>
+      Ontology 안에 모델링된 객체, 링크, 액션, 함수 등 모든 의미론적·동작적 원시 단위에는
+      <strong>군용 수준의 멀티모달 보안 통제</strong>가 적용된다. 이를 통해 인간과 AI 에이전트가 Ontology 위에서
+      함께 작업하면서도, 신뢰를 유지하는 데 필요한 정밀도와 가드레일을 갖출 수 있게 된다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/overview-ontology-diagram.png" alt="Illustration of the Ontology as a layer; above are applications, automation, and agents, below are governance, data services, logic services, and workflow services." loading="lazy">
+      <div class="diagram-caption">하나의 계층으로서의 Ontology — 위쪽에는 애플리케이션·자동화·에이전트가, 아래쪽에는 거버넌스·Data Services·Logic Services·Workflow Services가 위치한다</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/overview/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>Data Services, Logic Services, Workflow Services</h2>
+
+    <p>
+      Ontology 시스템과 함께 동작하는 수백 개의 서비스가 있으며, 이들은 크게
+      <strong>Data Services</strong>, <strong>Logic Services</strong>, <strong>Workflow Services</strong>로 묶인다.
+    </p>
+
+    <ul>
+      <li>
+        <em>Data Services</em>는 데이터 연결, 데이터 변환, 데이터 가상화, 데이터 저장, 데이터 상태 모니터링, 데이터 관리를 포괄한다.
+      </li>
+      <li>
+        <em>Logic Services</em>는 비즈니스 룰 작성, 머신러닝 모델 학습, 외부 모델 오케스트레이션, LLM 및 그 밖의 생성형 AI 통합,
+        엔드 투 엔드 Model Ops·Agent Ops 등을 포괄한다.
+      </li>
+      <li>
+        <em>Workflow Services</em>는 분석·운영 용도의 인터랙티브 컴퓨트, 이벤트 기반 자동화, 스케줄 기반 자동화,
+        프로코드·로코드 워크플로우 작성 도구 등을 가능하게 한다.
+      </li>
+    </ul>
+
+    <p>
+      이 모든 역량은 Ontology 시스템을 구성하는 <strong>Language, Engine, Toolchain</strong>과 네이티브하게 연결된다.
+      이를 통해 Palantir 아키텍처 위에서 다양한 분석, 애플리케이션, AI 기반 에이전트와 자동화, 그리고 커스텀 제품을 만들 수 있다.
+      이렇게 만들어진 결과물은 모두 플랫폼 전반에 적용되는 변경 관리(change management)와 릴리스 관리(release management) 방식을 활용하며,
+      관리자가 설정한 보안과 거버넌스 통제를 따른다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/overview-nine-grid.png" alt="Grid of Palantir services and capabilities: the top row has analytics, agents &amp; automations, and product delivery; middle row has Ontology language, Ontology engine, and Ontology toolchain; bottom row has data services, logic services, and workflow services." loading="lazy">
+      <div class="diagram-caption">Palantir 서비스·역량 그리드 — 상단: Analytics, Agents &amp; Automations, Product Delivery / 중단: Ontology Language, Engine, Toolchain / 하단: Data Services, Logic Services, Workflow Services</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/overview/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>Architecture Center 안내</h2>
+
+    <p>
+      이 Architecture Center는 엔터프라이즈 아키텍처와 디지털 전략 업무를 수행하는 사람들에게 가장 관련이 깊은 주제들을 다룬다.
+      구체적으로는 다음과 같다.
+    </p>
+
+    <ul>
+      <li>Ontology 시스템</li>
+      <li>Palantir의 개방형 데이터·컴퓨트 아키텍처인 <strong>Multimodal Data Plane</strong></li>
+      <li>AI 기반 에이전트 워크플로우 구축을 위한 레퍼런스 아키텍처</li>
+      <li>인프라와 보안 패러다임에 대한 세부 사항</li>
+    </ul>
+
+    <p>
+      매주 <strong>수만 건의 릴리스</strong>를 오케스트레이션하는 Apollo 플랫폼 덕분에, 모든 배포는 살아 움직이는 환경이다.
+      그럼에도 불구하고 Palantir는 고객의 가장 중요한 미션을 떠받친다는 책임을 다하기 위해, Palantir 배포의 관리자와 이해관계자가
+      각자의 순간에 부응할 수 있는 견고한 솔루션을 언제든 구축·유지·확장할 수 있도록 준비시키고자 한다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/overview-nine-grid-above.png" alt="Illustration of the industries powered by Palantir, including healthcare, mission planning, manufacturing, supply chain, force management, energy, financial services, logistics, retail, readiness, life sciences, telecommunications, utilities, disaster response, and construction." loading="lazy">
+      <div class="diagram-caption">Palantir가 다루는 산업 영역 — 헬스케어, 미션 플래닝, 제조, 공급망, 군 운영, 에너지, 금융, 로지스틱스, 리테일, 준비 태세, 라이프사이언스, 통신, 유틸리티, 재난 대응, 건설</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/overview/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <div class="source-link">
+      <strong>원문:</strong>
+      <a href="https://www.palantir.com/docs/foundry/architecture-center/overview/" target="_blank" rel="noopener">
+        Palantir Docs — Architecture Center Overview
+      </a>
+    </div>
+
+    <nav class="page-nav">
+      <a class="empty" href="#"><span class="label">―</span><span class="title">―</span></a>
+      <a class="next" href="aip-foundry-apollo.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#platforms';return false;}}catch(e){}">
+        <div class="label">다음 →</div>
+        <div class="title">02. AIP, Foundry, and Apollo</div>
+      </a>
+    </nav>
+  </article>
+</body>
+</html>

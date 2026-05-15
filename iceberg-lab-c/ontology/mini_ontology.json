@@ -1,0 +1,40 @@
+{
+  "objects": {
+    "Store": {
+      "primary_key": "store_id",
+      "source": "postgresql.public.stores",
+      "properties": ["store_id", "region", "store_name"]
+    },
+    "DailyStoreSales": {
+      "primary_key": ["business_day", "store_id"],
+      "source": "iceberg.lab.store_sales",
+      "properties": ["business_day", "store_id", "region", "revenue", "total_qty", "campaign_id"]
+    },
+    "StoreAction": {
+      "primary_key": "action_id",
+      "source": "postgresql.public.store_action_log",
+      "properties": ["action_id", "created_at", "store_id", "action_type", "reason", "status"]
+    }
+  },
+  "relations": [
+    {
+      "name": "Store has many DailyStoreSales",
+      "from": "Store",
+      "to": "DailyStoreSales",
+      "join": "Store.store_id = DailyStoreSales.store_id"
+    },
+    {
+      "name": "Store has many StoreActions",
+      "from": "Store",
+      "to": "StoreAction",
+      "join": "Store.store_id = StoreAction.store_id"
+    }
+  ],
+  "actions": {
+    "flag_low_revenue_store": {
+      "input_object": "Store",
+      "writes_to": "StoreAction",
+      "description": "Create an action when a store's daily revenue falls below the operating threshold."
+    }
+  }
+}

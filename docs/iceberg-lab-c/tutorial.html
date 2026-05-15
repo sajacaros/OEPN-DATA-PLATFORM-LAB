@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario C — Mini Ontology · Open Data Platform Lab</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    html { scroll-behavior: smooth; }
+
+    .tut-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .tut-sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: 100vh;
+      overflow-y: auto;
+      background: var(--bg-soft);
+      border-right: 1px solid var(--border);
+      padding: 28px 0;
+    }
+
+    .tut-sidebar-header {
+      padding: 0 22px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .tut-sidebar-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 4px 0;
+    }
+
+    .tut-sidebar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .tut-nav {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 10px;
+      gap: 1px;
+    }
+
+    .tut-nav-section {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 14px 12px 6px;
+    }
+
+    .tut-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text-soft);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tut-nav a:hover {
+      background: rgba(37, 99, 235, 0.06);
+      color: var(--text);
+    }
+
+    .tut-nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+
+    .tut-nav-num {
+      display: inline-block;
+      min-width: 22px;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tut-nav a.active .tut-nav-num { color: var(--accent); }
+
+    .tut-main { min-width: 0; }
+
+    .tut-step { scroll-margin-top: 20px; }
+
+    .tut-step h2 { margin-top: 56px; }
+
+    #overview.tut-step h2 { margin-top: 32px; }
+
+    .tut-step h3 {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 22px 0 8px;
+      border: none;
+      padding: 0;
+    }
+
+    .flow-map { overflow-x: auto; }
+
+    @media (max-width: 900px) {
+      .tut-shell { grid-template-columns: 1fr; }
+      .tut-sidebar {
+        position: static;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="tut-shell">
+    <aside class="tut-sidebar" aria-label="튜토리얼 step 네비게이션">
+      <div class="tut-sidebar-header">
+        <p class="tut-sidebar-tag">Mini Ontology</p>
+        <p class="tut-sidebar-title">시나리오 C 튜토리얼</p>
+      </div>
+      <nav class="tut-nav">
+        <div class="tut-nav-section">목차</div>
+        <a href="#overview"><span class="tut-nav-num">00</span><span>개요</span></a>
+        <a href="#step1"><span class="tut-nav-num">01</span><span>Ontology 선언</span></a>
+        <a href="#step2"><span class="tut-nav-num">02</span><span>객체 resolve</span></a>
+        <a href="#step3"><span class="tut-nav-num">03</span><span>액션 후보</span></a>
+        <a href="#step4"><span class="tut-nav-num">04</span><span>액션 write-back</span></a>
+        <a href="#step5"><span class="tut-nav-num">05</span><span>Action loop 검증</span></a>
+        <div class="tut-nav-section">부록</div>
+        <a href="#traps"><span class="tut-nav-num">C1</span><span>함정 노트</span></a>
+        <a href="#reset"><span class="tut-nav-num">C2</span><span>정리</span></a>
+      </nav>
+    </aside>
+
+    <main class="tut-main">
+      <article class="page">
+        <p class="breadcrumb">Open Data Platform Lab / <strong>시나리오 C 튜토리얼</strong></p>
+        <span class="page-tag">Lab · Scenario C</span>
+        <h1>Mini Ontology — 데이터 테이블을 운영 객체와 액션으로 바꾸기</h1>
+        <p class="lede">
+          시나리오 C는 Palantir Ontology를 이해하기 위한 작은 모형이다.
+          PostgreSQL과 Iceberg의 테이블을 그대로 보여주는 대신, <strong>Store</strong>,
+          <strong>DailyStoreSales</strong>, <strong>StoreAction</strong> 같은 운영 객체로 감싸고,
+          객체 상태를 기준으로 액션을 실행해 다시 원천 시스템에 기록한다.
+        </p>
+
+        <section id="overview" class="tut-step">
+          <h2>00. 개요</h2>
+
+          <p>
+            시나리오 A/B는 데이터와 카탈로그의 물리 구조를 다뤘다. 시나리오 C는 그 위에 "운영자가 보는 세계"를 얹는다.
+            테이블 이름 대신 Store 객체를 보고, SQL join 대신 객체 관계를 생각하고, 분석 결과를 다시 action log로 write-back한다.
+          </p>
+
+          <div class="flow-map">
+            <pre><code>Source tables
+  ├─ postgresql.public.stores
+  └─ iceberg.lab.store_sales
+
+Mini Ontology
+  ├─ Store
+  ├─ DailyStoreSales
+  └─ StoreAction
+
+Relations
+  ├─ Store has many DailyStoreSales
+  └─ Store has many StoreActions
+
+Action loop
+  read object state -> find low revenue stores -> write StoreAction -> read back with Store</code></pre>
+          </div>
+
+          <h3>학습 목표</h3>
+          <ul>
+            <li>테이블을 비즈니스 객체와 관계로 선언하는 감각 익히기</li>
+            <li>PostgreSQL 원천 테이블과 Iceberg 데이터 제품을 하나의 Store 객체 관점으로 join하기</li>
+            <li>객체 상태를 기준으로 운영 액션 후보를 만들기</li>
+            <li>액션 결과를 PostgreSQL에 write-back하고 다시 객체 관계로 읽기</li>
+          </ul>
+
+          <h3>전제</h3>
+          <ul>
+            <li>시나리오 B의 서비스가 떠 있어야 한다: PostgreSQL, MinIO, Trino.</li>
+            <li><code>iceberg.lab.store_sales</code>가 만들어져 있어야 한다.</li>
+            <li>가능하면 시나리오 B의 <code>step6_schema_evolution_day3.py</code>까지 실행해 <code>campaign_id</code> 컬럼을 만들어 둔다.</li>
+          </ul>
+
+          <pre><code>cd iceberg-lab-b
+python step1_start.py
+python step2_query_source.py
+python step3_create_data_product.py
+python step5_append_day2.py
+python step6_schema_evolution_day3.py</code></pre>
+        </section>
+
+        <section id="step1" class="tut-step">
+          <h2>01. Ontology 선언 읽기</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            <code>ontology/mini_ontology.json</code>을 읽어 객체, 관계, 액션 선언을 출력한다.
+            이 파일은 실제 플랫폼의 Ontology UI를 흉내낸 가장 작은 registry다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>cd iceberg-lab-c
+python step1_define_ontology.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li><code>Store</code> 객체는 <code>postgresql.public.stores</code>에서 온다.</li>
+            <li><code>DailyStoreSales</code> 객체는 <code>iceberg.lab.store_sales</code>에서 온다.</li>
+            <li><code>StoreAction</code> 객체는 <code>postgresql.public.store_action_log</code>에 기록된다.</li>
+            <li><code>flag_low_revenue_store</code> 액션은 Store 객체를 입력으로 받아 StoreAction을 만든다.</li>
+          </ul>
+        </section>
+
+        <section id="step2" class="tut-step">
+          <h2>02. Store 객체 resolve</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            Trino로 <code>postgresql.public.stores</code>와 <code>iceberg.lab.store_sales</code>를 cross-catalog join한다.
+            결과적으로 Store 객체에 날짜별 매출 상태가 붙는다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step2_resolve_objects.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li><code>store_id</code>, <code>store_name</code>, <code>region</code> 같은 Store 속성이 나온다.</li>
+            <li><code>business_day</code>, <code>revenue</code>, <code>total_qty</code> 같은 DailyStoreSales 상태가 함께 나온다.</li>
+            <li>시나리오 B의 day3 스키마 진화까지 실행했다면 <code>campaign_id</code>도 보인다.</li>
+          </ul>
+
+          <div class="callout info">
+            <div class="callout-icon">i</div>
+            <div class="callout-body">
+              <div class="callout-title">여기가 Ontology의 첫 감각</div>
+              <p>
+                사용자는 "PostgreSQL과 Iceberg를 join했다"고 생각하기보다 "Store 객체의 매출 상태를 조회했다"고 생각하게 된다.
+                Ontology는 물리 테이블 위에 이런 운영 관점을 얹는다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="step3" class="tut-step">
+          <h2>03. 액션 후보 찾기</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            날짜별 Store 매출을 보고 revenue가 기준값보다 낮은 객체를 찾는다.
+            현재 데모 기준값은 <code>35.0</code>이고, 후보에는 <code>flag_low_revenue_store</code> 액션이 추천된다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step3_find_action_candidates.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li>낮은 매출을 보인 Store, 날짜, revenue가 출력된다.</li>
+            <li><code>recommended_action</code> 컬럼에 <code>flag_low_revenue_store</code>가 나온다.</li>
+          </ul>
+
+          <div class="callout note">
+            <div class="callout-icon">★</div>
+            <div class="callout-body">
+              <p>
+                이 단계는 단순 분석처럼 보이지만 관점이 다르다. "낮은 매출 row를 찾기"가 아니라
+                "운영 액션이 필요한 Store 객체 찾기"다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="step4" class="tut-step">
+          <h2>04. 액션 write-back</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            액션 후보마다 <code>postgresql.public.store_action_log</code>에 StoreAction row를 쓴다.
+            테이블이 없으면 스크립트가 먼저 생성한다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step4_run_action.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li><code>inserted actions</code>와 <code>skipped existing actions</code> 카운트가 나온다.</li>
+            <li>StoreAction 객체 목록에 <code>action_id</code>, <code>store_id</code>, <code>action_type</code>, <code>status</code>, <code>reason</code>이 출력된다.</li>
+            <li>같은 액션은 stable <code>action_id</code>로 중복 삽입을 건너뛴다.</li>
+          </ul>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <p>
+                이것이 분석 대시보드와 운영 시스템의 차이다. 결과를 보는 데서 끝나지 않고,
+                판단을 다시 시스템에 기록해 다음 사용자가 볼 수 있는 상태로 만든다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="step5" class="tut-step">
+          <h2>05. Action loop 검증</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            Store, 최신 DailyStoreSales, StoreAction을 다시 join해 "읽기 → 판단 → 쓰기 → 다시 읽기" 루프를 확인한다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step5_verify_action_loop.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li>Store별 최신 매출 상태가 나온다.</li>
+            <li>액션이 생성된 Store에는 <code>action_type</code>, <code>status</code>, <code>reason</code>이 함께 붙는다.</li>
+            <li>운영자가 봐야 할 객체 화면의 가장 작은 형태가 완성된다.</li>
+          </ul>
+        </section>
+
+        <section id="traps" class="tut-step">
+          <h2>부록 C1. 함정 노트</h2>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <div class="callout-title">1. Ontology는 저장소가 아니라 의미 계층</div>
+              <p>
+                이 실습의 객체들은 데이터를 복사하지 않는다. PostgreSQL과 Iceberg에 있는 데이터를 객체 관점으로 해석한다.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <div class="callout-title">2. 액션 table은 의도적으로 PostgreSQL에 둔다</div>
+              <p>
+                write-back 대상은 운영 시스템에 가까운 PostgreSQL이다. Iceberg는 분석/제품화된 데이터에 가깝고,
+                action log는 운영 상태 변화에 가깝다는 구분을 보여주기 위해서다.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <div class="callout-title">3. 시나리오 B가 먼저 필요하다</div>
+              <p>
+                C는 B의 Trino catalog와 Iceberg table을 재사용한다. 연결 오류가 나면 먼저
+                <code>iceberg-lab-b/step1_start.py</code>와 <code>step3_create_data_product.py</code> 실행 여부를 확인한다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="reset" class="tut-step">
+          <h2>부록 C2. 정리</h2>
+
+          <p>
+            C에서 만든 action write-back table만 지우려면 아래 명령을 실행한다.
+            B의 PostgreSQL/MinIO/Trino 컨테이너와 Iceberg table은 그대로 둔다.
+          </p>
+
+          <pre><code>python step6_reset_actions.py</code></pre>
+
+          <div class="page-nav">
+            <a href="../iceberg-lab-b/tutorial.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#iceberg-lab-b';return false;}}catch(e){}">
+              <div class="label">이전</div>
+              <div class="title">시나리오 B 튜토리얼</div>
+            </a>
+            <a href="#overview">
+              <div class="label">↑ 처음으로</div>
+              <div class="title">00. 개요로 돌아가기</div>
+            </a>
+          </div>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const links = document.querySelectorAll('.tut-nav a[href^="#"]');
+      const byHash = new Map();
+      links.forEach(a => byHash.set(a.getAttribute('href').slice(1), a));
+
+      const setActive = (id) => {
+        links.forEach(a => a.classList.remove('active'));
+        const active = byHash.get(id);
+        if (active) active.classList.add('active');
+      };
+
+      const sections = document.querySelectorAll('.tut-step[id]');
+      const observer = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.target.getBoundingClientRect().top - b.target.getBoundingClientRect().top);
+        if (visible.length > 0) setActive(visible[0].target.id);
+      }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+      sections.forEach(s => observer.observe(s));
+
+      if (window.location.hash) {
+        setActive(window.location.hash.slice(1));
+      } else {
+        setActive('overview');
+      }
+    })();
+  </script>
+</body>
+</html>

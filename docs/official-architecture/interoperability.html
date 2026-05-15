@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05. Interoperability — Open Data Platform Lab</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <article class="page">
+    <p class="breadcrumb">Architecture Center / <strong>Interoperability</strong></p>
+    <span class="page-tag">05 · INTEROPERABILITY</span>
+    <h1>상호운용성 (Interoperability)</h1>
+
+    <p>
+      Palantir AIP와 Foundry는 <strong>데이터, 로직, AI, 워크플로우, 보안 시스템</strong>의 전 범위와 상호운용하도록 설계되었다.
+    </p>
+
+    <p>
+      여기에는 전통적인 데이터, 분석, 거버넌스, 운영 영역에 걸친 도구와 기술이 포함되며, 엣지 디바이스와 험지(rugged) 환경까지 아우른다.
+    </p>
+
+    <p>
+      통합형 플랫폼에서 흔히 마주치는 전통적인 트레이드오프를 제거하는 것이 Palantir 아키텍처의 목표다.
+      즉, 일관되고 완전한 경험을 제공하면서도, 기존(또는 미래의) 엔터프라이즈 소프트웨어 플랫폼과 깊이 연결될 수 있는 모듈성을 함께 갖추는 것이다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/interoperability-layers.png" alt="Illustration of Palantir platform interoperability." loading="lazy">
+      <div class="diagram-caption">Palantir 플랫폼 상호운용성 전체 구조</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/interoperability/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>데이터 상호운용성</h2>
+
+    <p>
+      Palantir 플랫폼은 <strong>개방형 데이터 표준</strong> 위에 구축되어 있다. 모든 데이터는 원본 포맷(예: CSV, Iceberg, Parquet)으로 저장되며,
+      REST, JDBC, S3 호환 접근 같은 표준 인터페이스를 통해 접근할 수 있다. 또한 변환된 데이터는 기본적으로 Apache Iceberg, Apache Parquet 같은 개방형 포맷으로 접근 가능하다.
+      이를 통해 기존 데이터 플랫폼, 시스템 오브 레코드, 그 외 엔터프라이즈 데이터 아키텍처 내 다른 서비스와 깊이 연결할 수 있다.
+    </p>
+
+    <p>
+      네이티브 기능을 넘어, Multimodal Data Plane(MMDP)은 기존 엔터프라이즈 자산과의 전례 없는 통합을 가능하게 한다.
+      여기에는 Databricks, Snowflake, BigQuery 같은 일반적인 데이터 플랫폼에 있는 기존 데이터 자산을 불필요한 복제 없이 활용할 수 있는
+      <strong>Virtual Tables</strong> 프레임워크가 포함된다. 또한 MMDP는 완전히 오케스트레이션된 푸시다운(pushdown) 컴퓨트를 제공하므로,
+      Pipeline Builder 같은 애플리케이션을 기존 컴퓨트 투자와 매끄럽게 함께 사용할 수 있다.
+    </p>
+
+    <p>데이터 상호운용성에 대해 더 알아보려면:</p>
+
+    <ul>
+      <li>Multimodal Data Plane의 철학을 살펴본다.</li>
+      <li>지속적으로 확장되는 Data Connection 소스 타입 목록을 확인한다.</li>
+      <li>커스텀 데이터 연결 구축 방법을 학습한다.</li>
+      <li>Virtual Tables로 데이터 복제를 피하는 옵션을 확인한다.</li>
+      <li>Palantir HyperAuto로 데이터 파이프라인을 즉시 생성하는 방법을 학습한다.</li>
+    </ul>
+
+    <h2>메타데이터 상호운용성</h2>
+
+    <p>
+      Palantir Foundry와 AIP는 광범위한 <strong>의무 메타데이터</strong>(예: 보안, 어트리뷰션, 리니지)와
+      <strong>임의 메타데이터</strong>(예: 태그, 보강)에 대해 풍부한 메타데이터 통합 기능을 제공한다.
+      메타데이터 서비스는 프로젝트, 데이터셋, Ontology 요소, 에이전트, 모델, 분석, 애플리케이션, 파이프라인 오케스트레이션, 리소스 건전성 등 전반에 존재하는
+      모든 메타데이터 속성을 안전하게 노출한다. 이를 통해 기존 데이터 카탈로그, 메타데이터 관리 도구, 마스터 데이터 관리(MDM) 도구,
+      그 밖의 거버넌스 아키텍처 내 다른 서비스와 깊이 연결될 수 있다.
+    </p>
+
+    <p>다양한 메타데이터 종류에 대해 더 알아보려면:</p>
+
+    <ul>
+      <li>데이터셋 메타데이터(및 Platform SDK로 접근 가능한 모든 메타데이터)에 대해 학습한다.</li>
+      <li>Developer Libraries &amp; API 레퍼런스를 탐색한다.</li>
+      <li>Ontology 메타데이터(및 Ontology SDK)에 대해 학습한다.</li>
+    </ul>
+
+    <h2>시맨틱 상호운용성</h2>
+
+    <p>
+      Palantir Ontology는 전통적인 시맨틱 정의를 넘어, 복잡한 운영·에이전트·AI 기반 자동화를 구동하는
+      <strong>객체, 링크, 액션, 함수</strong>에 대한 세분화된 정의를 포함한다. 조직의 Ontology에 있는 모든 요소는
+      REST API를 통해 접근할 수 있고, JSON 기반 작성(authoring) 패러다임으로 구성할 수 있다. 이를 통해 기존 시맨틱 모델링 도구,
+      데이터 카탈로그에 상주하는 온톨로지, 도메인 특화 모델링 도구와 <strong>양방향 동기화</strong>가 가능하다.
+    </p>
+
+    <p>Ontology를 만들고 통합하는 방법에 대해 더 알아보려면:</p>
+
+    <ul>
+      <li>Ontology SDK를 통해 Ontology 위에서 애플리케이션과 워크플로우를 구축하는 방법을 확인한다.</li>
+      <li>Webhooks를 사용해 기존 운영 시스템과 통합하는 방법을 학습한다.</li>
+      <li>에이전트 기반 시맨틱 상호운용성을 가능하게 하는 Palantir MCP를 살펴본다.</li>
+    </ul>
+
+    <h2>코드 &amp; 로직 상호운용성</h2>
+
+    <p>
+      개방형 소프트웨어 표준에 대한 Palantir의 약속은 데이터 엔지니어링, 데이터 사이언스, 그 외 모든 코드 기반 작성 패러다임에 적용된다.
+      모든 데이터 변환은 기본적으로 Python, Java, SparkSQL 같은 개방형 언어를 사용하며, 이 언어들은 플랫폼에 번들된
+      개방형 런타임(Spark, Flink, DataFusion, Polars 등)에 대한 바인딩을 갖추고 있다. 모든 데이터 사이언스 워크플로우 또한
+      Python이나 R 같은 개방형 언어를 활용해 동일한 개방형 런타임을 사용하며, ONNX 같은 공통 개방형 포맷을 활용하도록 설계되어 있다.
+      Code Repositories는 고가용 Git 서비스 안에 저장되며, UI 기반 export와 API(프로그래밍 인터페이스) 양쪽을 통해 안전하게 접근할 수 있다.
+    </p>
+
+    <p>
+      번들된 컴퓨트 런타임과 관련 언어를 넘어, <strong>Compute Modules</strong> 프레임워크는 팀이 자체 컨테이너화된 런타임, 애플리케이션, 모델, 실행 파일을
+      어떤 종류든 가져올 수 있게 해 준다. 이 컨테이너들은 Palantir의 하부 컴퓨트 인프라(Rubix)에 의해 안전하게 오케스트레이션·관리되며,
+      데이터 파이프라이닝, 애플리케이션 구축, 분석, AI 기반 워크플로우 전 범위에 걸쳐 견고하게 노출될 수 있다.
+    </p>
+
+    <p>코드와 로직 인터페이스에 대해 더 알아보려면:</p>
+
+    <ul>
+      <li>데이터 변환을 위해 즉시 사용 가능한 언어 목록을 확인한다.</li>
+      <li>데이터 사이언스 워크플로우에 사용 가능한 언어 목록을 확인한다.</li>
+      <li>모델 통합 옵션 전체 범위를 살펴본다.</li>
+      <li>Code Repositories 환경에 대해 학습한다.</li>
+      <li>Compute Modules로 "Bring Your Own Containers"를 수행하는 방법을 학습한다.</li>
+    </ul>
+
+    <h2>분석 상호운용성</h2>
+
+    <p>
+      Palantir Foundry와 AIP는 사용자를 위한 전 범위의 분석 도구를 제공하면서, BI·데이터 사이언스 도구 같은 기존 투자와도 매끄럽게 상호운용할 수 있다.
+      Power BI®, Tableau, Jupyter, RStudio® 같은 일반적인 시스템을 위한 즉시 사용 가능한 커넥터를 제공한다.
+      이러한 커넥터는 광범위한 사용자가 통합된 데이터를 활용하면서도, 클래스 최고의 데이터 관리, 모델 관리, 거버넌스를 누릴 수 있게 해 준다.
+    </p>
+
+    <p>
+      데이터 커넥터뿐 아니라, <strong>Code Workspaces</strong>는 플랫폼 내에서 Jupyter®와 RStudio®를 네이티브하게 사용하는 매끄러운 경험을 제공한다.
+    </p>
+
+    <p>분석 커넥터에 대해 더 알아보려면:</p>
+
+    <ul>
+      <li>SQL &amp; BI 커넥터가 기존 BI 투자와의 통합을 어떻게 가능하게 하는지 학습한다.</li>
+      <li>Code Workspaces로 Jupyter® 또는 RStudio®에서 바로 작업을 시작한다.</li>
+      <li>GitHub의 Platform SDK와 R SDK를 통한 데이터 사이언스 도구 통합을 참고한다.</li>
+    </ul>
+
+    <h2>보안 상호운용성</h2>
+
+    <p>
+      플랫폼은 모든 자원에 걸쳐 견고하고 투명한 통제를 제공한다. 보안 서비스는 기존 인증 시스템(예: SAML)을 신원 확인에 활용하고,
+      기존 인가 시스템(예: Active Directory)을 활용해 <strong>역할 기반(role-based), 분류 기반(classification-based), 목적 기반(purpose-based)</strong>
+      체제에 걸친 권한을 다룰 수 있게 설계되어 있다. Ontology SDK를 통해 권한은 서드파티 및 커스텀 애플리케이션 개발에 맞게 확장·관리할 수 있다.
+      플랫폼의 REST API를 통해 모든 보안 정보에 대한 동적·회고적(retrospective) 접근이 가능하다.
+    </p>
+
+    <p>Palantir 보안 서비스 인터페이스에 대해 더 알아보려면:</p>
+
+    <ul>
+      <li>인증을 위한 SAML 통합 설정 방법을 학습한다.</li>
+      <li>Palantir가 어떻게 조직 간 협업을 가능하게 하는지 학습한다.</li>
+      <li>Ontology SDK의 권한 처리에 대해 학습한다.</li>
+    </ul>
+
+    <div class="source-link">
+      <strong>원문:</strong>
+      <a href="https://www.palantir.com/docs/foundry/architecture-center/interoperability/" target="_blank" rel="noopener">
+        Palantir Docs — Interoperability
+      </a>
+    </div>
+
+    <nav class="page-nav">
+      <a href="multimodal-data-plane.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#mmdp';return false;}}catch(e){}">
+        <div class="label">← 이전</div>
+        <div class="title">04. Multimodal Data Plane</div>
+      </a>
+      <a class="next" href="rubix-substrate.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#rubix';return false;}}catch(e){}">
+        <div class="label">다음 →</div>
+        <div class="title">06. The Rubix Substrate</div>
+      </a>
+    </nav>
+  </article>
+</body>
+</html>

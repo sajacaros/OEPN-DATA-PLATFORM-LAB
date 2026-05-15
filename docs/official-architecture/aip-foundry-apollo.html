@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02. AIP, Foundry, and Apollo — Open Data Platform Lab</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <article class="page">
+    <p class="breadcrumb">Architecture Center / <strong>AIP, Foundry, and Apollo</strong></p>
+    <span class="page-tag">02 · PLATFORMS</span>
+    <h1>통합 플랫폼 — AIP, Foundry, Apollo</h1>
+
+    <p>
+      Palantir의 표준 아키텍처는 <strong>AIP</strong>, <strong>Foundry</strong>, <strong>Apollo</strong>라는 세 개의 통합 플랫폼으로 구성된다.
+    </p>
+
+    <p>
+      <strong><em>Apollo</em></strong>는 Foundry와 AIP 서비스를 호스팅하는 하부 인프라를 관리하는 지속적 배포(continuous delivery) 플랫폼이다.
+      Apollo는 수백 개의 서비스와 자산에 걸쳐 매일 <strong>수천 건의 무중단 업그레이드</strong>를 오케스트레이션할 수 있게 해 준다.
+    </p>
+
+    <div class="callout info">
+      <div class="callout-icon">ℹ</div>
+      <div class="callout-body">
+        <div class="callout-title">참고 — Day 0 / Day 1 / Day 2 란?</div>
+        <p>
+          인프라·DevOps 업계에서 소프트웨어 라이프사이클을 세 단계로 구분하는 관용 표현이다. "Day 2"는 하루를 가리키는 것이 아니라,
+          시스템이 살아 있는 동안 끝없이 이어지는 <strong>운영·유지보수 단계 전체</strong>를 의미한다. Apollo는 바로 이 단계의 미션 컨트롤(mission control) 역할을 한다.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">단계</th>
+              <th style="width: 26%">시점</th>
+              <th>하는 일</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Day 0</strong></td>
+              <td>출시 이전</td>
+              <td>설계 · 아키텍처 결정 · 요구사항 분석 · 보안 설계</td>
+            </tr>
+            <tr>
+              <td><strong>Day 1</strong></td>
+              <td>출시 당일</td>
+              <td>설치 · 초기 배포 · 환경 구성</td>
+            </tr>
+            <tr>
+              <td><strong>Day 2</strong></td>
+              <td>출시 이후 (계속)</td>
+              <td><strong>업그레이드 · 패치 · 모니터링 · 장애 대응 · 스케일링 · 롤백 · 백업</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p>
+      <strong><em>Foundry</em></strong>는 데이터 관리, 로직 작성, Ontology 개발, 분석, 워크플로우 개발 등 핵심 역량을 제공하는
+      <strong>기반(데이터 운영) 플랫폼</strong>이다.
+    </p>
+
+    <p>
+      <strong><em>AIP</em></strong>는 생성형 AI 플랫폼으로, <em>k-LLM</em> 패러다임을 통해 대규모 언어 모델에 안전하게 연결하는 기능,
+      에이전트와 자동화를 만들기 위한 개발 툴체인, 다양한 AI 기반 최종 사용자 애플리케이션, 운영 환경의 AI 워크플로우를 거버닝하기 위한
+      포괄적인 Evals 프레임워크 등을 제공한다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/platforms-enterprise-os.png" alt="Foundry, AIP, and Apollo make up the Enterprise Operating System." loading="lazy">
+      <div class="diagram-caption">Foundry, AIP, Apollo가 함께 만드는 엔터프라이즈 운영체제</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/platforms/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>AIP, Foundry, Apollo: 엔터프라이즈 운영체제</h2>
+
+    <p>
+      통합된 AIP + Foundry + Apollo 아키텍처는 <strong>엔터프라이즈 운영체제(Enterprise Operating System)</strong>로서 기능하도록 설계되었다.
+    </p>
+
+    <p>
+      AIP와 Foundry를 함께 놓고 보면, 다음 다이어그램과 같이 개념적으로 <strong>9개의 capability set</strong>으로 매핑할 수 있다.
+    </p>
+
+    <ul>
+      <li>
+        Ontology 시스템을 구성하는 <strong>Ontology Language</strong>, <strong>Ontology Engine</strong>, <strong>Ontology Toolchain</strong>.
+      </li>
+      <li>
+        Ontology 시스템을 떠받치는 <strong>Data Services</strong>, <strong>Logic Services</strong>, <strong>Workflow Services</strong>.
+      </li>
+      <li>
+        사용자가 목표를 달성하기 위해 사용할 수 있는 <strong>Analytics &amp; Applications</strong>, <strong>Automations</strong>,
+        그리고 <strong>Product Delivery</strong> 툴체인.
+      </li>
+    </ul>
+
+    <p>
+      이 9개의 capability set은 모두 6개의 메시 와이드(mesh-wide) 컴포넌트를 통합적으로 활용한다 —
+      <strong>Storage</strong>, <strong>Compute</strong>, <strong>Networking</strong>, <strong>Security</strong>, <strong>Governance</strong>,
+      그리고 <strong>Workspace</strong>. 이들 컴포넌트는 모두 Apollo에 의해 구동된다.
+    </p>
+
+    <p>
+      이 포괄적인 아키텍처는 주요 병원 시스템의 AI 기반 진료 운영, 주요 항공사의 통합 네트워크 계획,
+      미국 최대 유틸리티 회사들의 전력 운영과 산불 대응, 미국과 동맹국 전역에 걸친 전(全) 영역 군 작전, 그 외 수천 가지 유스케이스에 활용되고 있다.
+      세계에서 가장 어려운 문제를 풀기 위해 Palantir의 고객들은 이 엔터프라이즈 운영체제를 사용해 데이터, 분석, AI를 미션 크리티컬한 운영과 연결한다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/platforms-capability-sets-categories.png" alt="Illustration showing the 9 capability sets and six lateral categories of AIP+Foundry." loading="lazy">
+      <div class="diagram-caption">AIP + Foundry의 9개 capability set과 6개 메시 와이드 컴포넌트</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/platforms/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>통합 보안 아키텍처</h2>
+
+    <p>
+      통합된 보안 아키텍처는 세 플랫폼(AIP, Foundry, Apollo) 전체에 걸쳐 작동하며, 다음 세 가지 영역으로 구성된다 —
+      <strong>인프라 보안(infrastructure security)</strong>, <strong>플랫폼 보안(platform security)</strong>,
+      그리고 <strong>엔터프라이즈 보안(enterprise security)</strong>.
+    </p>
+
+    <p>
+      <em>인프라</em> 단에서, Palantir 서비스 메시의 모든 컴포넌트는 <strong>제로 트러스트(zero-trust)</strong> 원칙으로 동작한다.
+      즉, 모든 요소는 신원, 디바이스 건전성, 검증에 기반해 접근이 통제된다. 또한 적대적 공격을 전제하고
+      자율적인 시행 메커니즘(예: Apollo가 강제하는 암호화, 방화벽, 런타임 설정 등)을 갖춘다.
+    </p>
+
+    <p>
+      <em>플랫폼</em> 단에서, Foundry와 AIP는 신뢰할 수 있는 협업을 가능하게 하는 전 범위의 통제를 제공한다.
+      여기에는 인간과 에이전트 모두에 대한 <strong>액세스 범위(access scope)의 엄격한 시행</strong>,
+      자동화된 lineage 및 감사와 연결되는 세분화된 역할 기반(role-based), 마킹 기반(marking-based), 목적 기반(purpose-based) 접근 제어,
+      그리고 학제 간 팀을 위한 다양한 플랫폼 내 애플리케이션이 포함된다.
+    </p>
+
+    <p>
+      이러한 기반 통제는 <em>엔터프라이즈 보안</em> 통제를 통해 확장된다. 엔터프라이즈 보안은 암호화, 감사 로깅, 인가, 인증 설정을
+      조직의 기존 ID 제공자, 정보 보안 도구, 아키텍처 패턴과 깊이 통합할 수 있게 해 준다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/platforms-security-arch.png" alt="Illustration of platform security architecture: enterprise security, platform security, and infrastructure security." loading="lazy">
+      <div class="diagram-caption">플랫폼 보안 아키텍처 — 엔터프라이즈 보안, 플랫폼 보안, 인프라 보안</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/platforms/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>확장성과 상호운용성</h2>
+
+    <p>
+      표준 AIP + Foundry + Apollo 아키텍처는 다른 서비스 및 애플리케이션과 깊이 통합되고 확장될 수 있도록 설계되었다.
+    </p>
+
+    <p>
+      "전술적(tactical)" 수준에서, Palantir의 <strong>Compute Modules</strong> 프레임워크는 개발자가 자체 컨테이너
+      (예: 컨테이너화된 LLM, 최적화 엔진, 데이터 처리 런타임, 엔드 투 엔드 애플리케이션 등)를 Apollo가 관리하는 메시 안으로
+      안전하게 가져올 수 있게 해 준다.
+    </p>
+
+    <p>
+      더 넓은 사례로는 Palantir 자체의 국방 오퍼링이 있다. 이들의 첫 컴포넌트는 표준 AIP + Foundry + Apollo 아키텍처가 등장하기 전에 개발되었지만,
+      현재는 모든 오퍼링이 표준 아키텍처와 완전히 통합되어 있다. 여기에는 Foundry가 관리하는 Ontology로 구동되는
+      Palantir Gotham의 멀티모달 애플리케이션·도구 모음도 포함된다.
+    </p>
+
+    <p>
+      다른 사례는 상업 부문에서 찾을 수 있다. Airbus는 표준 아키텍처를 확장한 커스텀 오퍼링을 통해 항공 생태계 전체(Skywise)를 구동하고 있으며,
+      Fujitsu는 Foundry와 AIP의 개발자 툴체인을 사용해 전문화된 에이전트 애플리케이션을 만들어 제공하고 있다. Andretti Racing은
+      실시간 차량 성능을 다양한 AI 기반 애플리케이션과 연결하는 "RaceOS"를 개발했다.
+    </p>
+
+    <p>아래는 병원이 Palantir 아키텍처 위에 애플리케이션을 만드는 방식을 보여주는 다이어그램이다.</p>
+
+    <div class="diagram official">
+      <img src="../assets/images/platforms-offering-hospitals.png" alt='Illustration of "Palantir for Hospitals" offering.' loading="lazy">
+      <div class="diagram-caption">"Palantir for Hospitals" 오퍼링</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/platforms/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <p>아래는 제조를 위한 운영체제인 Palantir의 "Warp Speed"를 보여주는 그림이다.</p>
+
+    <div class="diagram official">
+      <img src="../assets/images/platforms-offering-warp-speed.png" alt='Illustration of "Palantir Warp Speed" offering.' loading="lazy">
+      <div class="diagram-caption">"Palantir Warp Speed" 오퍼링</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/platforms/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <p>
+      아래의 국방 애플리케이션들은 Palantir의 상업 오퍼링과 동일한 코어 아키텍처 위에 구축되었지만, 세계에서 가장 까다롭고 중대한 유스케이스에 맞춰 특화되어 있다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/platforms-offering-defense.png" alt='Illustration of "Palantir Defense" offering.' loading="lazy">
+      <div class="diagram-caption">"Palantir Defense" 오퍼링</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/platforms/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>알파(alpha)를 추구한다</h2>
+
+    <p>
+      표준 아키텍처의 목적은 <strong>비표준적인 결과</strong>를 만드는 것이다. 즉, 유지 가능한 커스터마이징을 통해 극단적인 차별화를 만들어 내는 것이다.
+    </p>
+
+    <p>
+      가장 이상적인 경우, 고객 조직은 Apollo가 관리하는 AIP와 Foundry 서비스 묶음을 활용해 자신들의 가장 중요한 문제를 풀기 위한
+      애플리케이션, 통합, 그리고 에이전트 군(群)을 구축하게 된다.
+    </p>
+
+    <p>
+      성공적인 Palantir 배포는 곧 엔터프라이즈가 투자 용어로 말하는 <strong>"알파(alpha)"</strong>를 추구하는 배포다.
+      다시 말해, 자신들의 차별성을 중심으로 구축하고, 그 고유함을 Ontology에 녹여 넣으며, 복잡한 운영 환경에 실시간으로 적응하면서
+      전략적 목표를 추구해 초과 수익을 만들어 내는 것이다.
+    </p>
+
+    <p>
+      이 비유를 이어가면, 투자에서의 <strong>"베타(beta)"</strong>는 쉽게 손에 넣을 수 있는 성과를 추구하는 것에 해당한다.
+      한 가지 모델로 모두에게 적용되는(one-size-fits-all) SaaS 배포에서 볼 수 있는 기본 솔루션 같은 것이다.
+      Palantir 아키텍처의 광범위한 역량은 이런 유스케이스도 지원할 수 있지만, 이상적으로는 알파를 추구하는 과정에서 부수적으로 따라오는 결과여야 한다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/platforms-products-for-alpha.png" alt='Illustration of how Palantir provides products for "alpha".' loading="lazy">
+      <div class="diagram-caption">Palantir가 "알파(alpha)"를 위해 제공하는 제품들</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/platforms/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>Forward Deployed Engineering</h2>
+
+    <p>
+      AIP, Foundry, Apollo가 함께 만들어 내는 역동성은 <strong>Forward Deployed Engineering</strong>이라는 제품 개발 패러다임을 반영한다.
+      이는 신경망의 <em>역전파(backpropagation)</em>를 인간 조직에 옮겨 놓은 것에 비유될 수 있다. Palantir의 엔지니어들은 전쟁 지역에서
+      공장 현장에 이르기까지 세계 곳곳의 중요한 환경에 깊숙이 배치되어, 고객과 함께 수많은 거리를 함께 걸으며 새 기능을 끊임없이 만들고 출시한다.
+      Palantir는 고객의 미션이 이끄는 회사이며, 궁극적으로 우리는 표준 아키텍처의 모든 배포가 그 엔터프라이즈만의 고유하고 유일무이하며
+      끊임없이 진화하는 운영체제가 되는 것을 목표로 본다.
+    </p>
+
+    <div class="source-link">
+      <strong>원문:</strong>
+      <a href="https://www.palantir.com/docs/foundry/architecture-center/platforms/" target="_blank" rel="noopener">
+        Palantir Docs — AIP, Foundry, and Apollo
+      </a>
+    </div>
+
+    <nav class="page-nav">
+      <a href="overview.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#overview';return false;}}catch(e){}">
+        <div class="label">← 이전</div>
+        <div class="title">01. Overview</div>
+      </a>
+      <a class="next" href="ontology.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#ontology';return false;}}catch(e){}">
+        <div class="label">다음 →</div>
+        <div class="title">03. The Ontology System</div>
+      </a>
+    </nav>
+  </article>
+</body>
+</html>

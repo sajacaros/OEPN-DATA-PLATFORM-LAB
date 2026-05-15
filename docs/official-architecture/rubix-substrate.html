@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06. The Rubix Substrate — Open Data Platform Lab</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <article class="page">
+    <p class="breadcrumb">Architecture Center / <strong>The Rubix Substrate</strong></p>
+    <span class="page-tag">06 · RUBIX</span>
+    <h1>Rubix 기반(substrate)</h1>
+
+    <p>
+      AIP, Foundry, Apollo는 모두 <strong>Palantir Rubix</strong>라 불리는, 보안이 강화된 오토스케일링 고가용 Kubernetes 구현체 안에서 동작한다.
+    </p>
+
+    <p>
+      Rubix는 안전한 소프트웨어를 만들어 온 Palantir의 수십 년에 걸친 경험을 바탕으로, 오픈소스 컨테이너화의 핵심 이점을
+      세계에서 가장 까다로운 환경에서 운영하는 데 필요한 기능으로 확장하는 것을 목표로 개발되었다. 여기에는 강제된 순환 주기를 가진
+      한시적 컴퓨트 노드(ephemeral compute nodes), 기본 보안 네트워킹, 동적이고 지능적인 오토스케일링, 그리고
+      <strong>FedRAMP High, DOD DISA IL-5/IL-6, CMMC</strong>를 포함한 가장 엄격한 인증 표준을 충족하는 다양한 기능이 포함된다.
+    </p>
+
+    <p>
+      Rubix 아키텍처는 처음에는 Palantir 자체 소프트웨어를 호스팅하기 위해 개발되었지만, 지금은 다양한 규모의 소프트웨어 회사들이
+      자신들의 제품을 원하는 어떤 환경에든 — 세계에서 가장 제한적이고 복잡한 환경까지 포함해 — 배포하는 데 사용하고 있다.
+    </p>
+
+    <p>
+      Rubix 설계의 핵심에는 비타협적이고 서로 맞물리는 가정들이 있다. 즉, 미션 크리티컬 소프트웨어는 <strong>설계에 의해 안전(secure by design)</strong>해야 하고,
+      <strong>고가용(highly available)</strong>해야 하며, <strong>빠르게 진화할 수 있어야(capable of rapid evolution)</strong> 한다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/rubix-k8s.png" alt="Illustration of Rubix: a hardened, autoscaling, high-available implementation of Kubernetes." loading="lazy">
+      <div class="diagram-caption">Rubix — 보안 강화된 오토스케일링 고가용 Kubernetes 구현체</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/rubix/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>보안</h2>
+
+    <p>
+      Rubix는 전술적(tactical) 위협 벡터와 지능형 지속 위협(APT) 벡터를 모두 완화하도록 설계되었다.
+    </p>
+
+    <p>
+      모든 워크로드는 필요한 요구사항에 따라 안전하게 격리된다. 이를 통해 상승된 권한이 필요한 운영 작업을, 정밀하게 거버닝된 권한으로 동작하는
+      애플리케이션 기반 실행과 구분해 안전하게 실행할 수 있다. 환경의 모든 요소에 암호화가 엄격하게 강제되며, 워크로드 간의 모든 상호작용은
+      변경 불가능한(immutable) 설정에 따라 인증, 인가, 로깅되어야 한다.
+    </p>
+
+    <p>
+      Palantir는 Spark 컴퓨트 런타임을 가지고 이 보안·오토스케일링 패러다임을 개척하기 위해 Rubix의 첫 버전을 만들었다.
+      오늘날 이 패러다임은 AIP, Foundry, Apollo의 모든 런타임과 서비스 구조 — 시스템 연결 관리에서 데이터 통합, 모델 관리,
+      애플리케이션 개발, 에이전트 빌딩, 개발자 툴체인까지 — 로 확장되었다.
+    </p>
+
+    <div class="diagram official">
+      <img src="../assets/images/rubix-security.png" alt="Illustration of Rubix Security, including a list of core infrastructure security features." loading="lazy">
+      <div class="diagram-caption">Rubix 보안 — 핵심 인프라 보안 기능 목록</div>
+      <div class="diagram-source">
+        © Palantir Technologies ·
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/rubix/" target="_blank" rel="noopener">원문 보기</a>
+      </div>
+    </div>
+
+    <h2>고가용성</h2>
+
+    <p>
+      고가용성은 Rubix의 한시성(ephemerality) 접근 방식과 함께 엮여 있다. <strong>Rubix 환경의 노드는 48시간 이상 살아남을 수 없다.</strong>
+      이는 사용자가 직접 마주하는 Ontology Manager부터 스트림 변환을 위한 백엔드 서비스에 이르기까지, 모든 서비스가 중단을 견디고
+      회복력 있는 페일오버를 할 수 있도록 설계되어야 함을 보장한다. 또한 Rubix는 인프라 팀의 수동 개입 필요를 줄여 준다.
+      구버전 인스턴스가 자동으로 교체되며, 이 교체를 이끄는 로직에는 전 세계적 운영 성능에서 학습된 인사이트가 인코딩되어 있다.
+    </p>
+
+    <p>
+      보안 관점에서, 공격적인 노드 순환은 공격자가 단일 노드를 침해하더라도 환경에 대한 지속적 접근을 얻기에 충분하지 않음을 보장한다.
+      운영 관점에서, 이 한시성은 정책 기반 노드 선택을 활용하는 <strong>다차원 노드 드레이닝·종료 파이프라인</strong>과 짝을 이루며,
+      이를 통해 시스템 불안정을 우아하게 피한다.
+    </p>
+
+    <h2>Palantir 서비스의 기반(substrate)으로서의 Rubix</h2>
+
+    <p>
+      Rubix는 인프라, 플랫폼, 고객 팀 모두에게 효율성을 가져다 준다. Palantir의 핵심 서비스에 안전하고 일관된 기반을 제공함으로써,
+      Rubix는 인프라 팀이 AIP, Foundry, Apollo, 그리고 그 위의 의존 오퍼링들을 <strong>AWS, Azure, Google Cloud, Oracle Cloud, 온프레미스 환경</strong>에
+      동일한 운영 특성을 유지하며 배포할 수 있게 해 준다.
+    </p>
+
+    <p>
+      관리되는 인프라에 새 기능과 서비스를 출시하는 Palantir 팀에게, Rubix는 서로 다른 환경과 제공자의 특수성을 추상화해 주는
+      신뢰할 수 있고 균일한 기반을 제공한다.
+    </p>
+
+    <p>
+      커스텀 애플리케이션, 컨테이너화된 모델, 그 외 Kubernetes 호환 워크로드를 안전하게 호스팅하려는 고객 개발자에게는
+      (예: <strong>Compute Modules</strong>를 통해) Rubix의 모든 핵심 이점이 투명하게 적용된다. 여기에는 지능적인 워크로드 분배,
+      다양한 정교한 수요 감지 알고리즘, 그 외 지속적인 비용 최적화를 이끄는 기능들이 포함된다.
+    </p>
+
+    <h2>Apollo와 "Day 2" 운영</h2>
+
+    <p>
+      Rubix는 Apollo와 함께 동작하면서 <strong>"Day 2" 인프라 운영을 위한 강력한 미션 컨트롤</strong>을 제공한다.
+    </p>
+
+    <p>
+      Apollo의 책임 중 하나는 특정 Palantir 환경의 수백 개 서비스 각각에 대한 설치, 업그레이드, 롤백 계획을 계산하고 전송하는 것이다.
+    </p>
+
+    <p>
+      무중단 업그레이드를 보장하기 위해, Apollo는 모든 소프트웨어 서비스가 <strong>"블루/그린(blue/green)" 롤아웃 전략</strong>에 맞게 설계된
+      멀티 노드 구성으로 배포되어야 함을 요구한다. 일제 롤아웃 방식과 달리, 블루/그린 패러다임은 먼저 기존의 블루(blue) 환경 옆에 병렬 그린(green) 환경을 구축하고
+      그 성능을 함께 모니터링한다. 그린 환경이 지정된 시간 동안 성공적으로 동작하면, 트래픽이 블루 노드에서 그린 노드로 점진적으로 재라우팅되고,
+      블루 노드는 (강제된 순환에 따라) 그대로 파괴된다.
+    </p>
+
+    <p>
+      이러한 무중단 아키텍처는 Rubix의 의견이 분명한(opinionated) API 계층 없이는 가능하지 않다. Apollo는 이 API 계층을 활용해
+      복잡한 배포 의도를 서비스 생성, 상태 모니터링, 제품 리비전 관리, 설정 관리 등에 대한 자원 수준의 명령으로 번역한다.
+    </p>
+
+    <h2>한 번 만들어 어디서나 실행한다 (Build once, run anywhere)</h2>
+
+    <p>
+      Rubix는 Palantir의 <strong>"한 번 작성하고 어디서나 배포한다(write once, ship anywhere)"</strong>는 개발 철학의 기반이 된다.
+      Rubix는 Kubernetes의 핵심 이점을 가져와, 세계에서 가장 중요한 환경에 소프트웨어를 빠르게 출시하는 데 필요한 보안, 고가용성, 배포 가능성 기능들로 한층 더 강화한다.
+    </p>
+
+    <p>
+      Palantir 개발자 팀을 가능하게 하는 것에 더해, Rubix는 이제 규제 환경에 자체 엔드 투 엔드 솔루션을 배포하려는 소프트웨어 팀들에게도 힘을 실어 준다
+      (Palantir FedStart를 통해 FedRAMP 컴플라이언스를 달성할 수 있게 해 준다).
+    </p>
+
+    <p>
+      Rubix는 또한 정부 기관 전체가 <strong>Mission Manager</strong> 오퍼링을 통해 벤더 온보딩과 관리를 안전하게 가속화할 수 있게 해 준다.
+      Palantir의 고객과 파트너가 가장 중요한 미션을 계속 추구하고, 소프트웨어 인프라를 오랫동안 지배해 온 낡은 정통성에 도전하는 동안,
+      Rubix 역시 그들의 가장 시급한 요구를 지원하기 위해 계속 진화할 것이다.
+    </p>
+
+    <div class="source-link">
+      <strong>원문:</strong>
+      <a href="https://www.palantir.com/docs/foundry/architecture-center/rubix/" target="_blank" rel="noopener">
+        Palantir Docs — The Rubix Substrate
+      </a>
+    </div>
+
+    <nav class="page-nav">
+      <a href="interoperability.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#interop';return false;}}catch(e){}">
+        <div class="label">← 이전</div>
+        <div class="title">05. Interoperability</div>
+      </a>
+      <a class="next" href="aip-architecture.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#aip-arch';return false;}}catch(e){}">
+        <div class="label">다음 →</div>
+        <div class="title">07. AIP Architecture</div>
+      </a>
+    </nav>
+  </article>
+</body>
+</html>

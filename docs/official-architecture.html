@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Architecture — Open Data Platform Lab</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    /* Inline overrides specific to the shell */
+    body { overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" role="navigation" aria-label="문서 네비게이션">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Open Data Platform Lab</p>
+        <h1 class="sidebar-subtitle">오픈 데이터 플랫폼<br>실습 노트</h1>
+      </div>
+
+      <div class="nav">
+        <div class="nav-section">목차</div>
+        <a href="#overview" data-page="official-architecture/overview.html">
+          <span class="nav-num">01</span>
+          <span>개요 (Overview)</span>
+        </a>
+        <a href="#platforms" data-page="official-architecture/aip-foundry-apollo.html">
+          <span class="nav-num">02</span>
+          <span>AIP · Foundry · Apollo</span>
+        </a>
+        <a href="#ontology" data-page="official-architecture/ontology.html">
+          <span class="nav-num">03</span>
+          <span>Ontology System</span>
+        </a>
+        <a href="#mmdp" data-page="official-architecture/multimodal-data-plane.html">
+          <span class="nav-num">04</span>
+          <span>Multimodal Data Plane</span>
+        </a>
+        <a href="#interop" data-page="official-architecture/interoperability.html">
+          <span class="nav-num">05</span>
+          <span>Interoperability</span>
+        </a>
+        <a href="#rubix" data-page="official-architecture/rubix-substrate.html">
+          <span class="nav-num">06</span>
+          <span>Rubix Substrate</span>
+        </a>
+        <a href="#aip-arch" data-page="official-architecture/aip-architecture.html">
+          <span class="nav-num">07</span>
+          <span>AIP Architecture</span>
+        </a>
+        <a href="#iceberg-lab-a" data-page="iceberg-lab/tutorial.html">
+          <span class="nav-num">08</span>
+          <span>Iceberg Lab A</span>
+        </a>
+        <a href="#iceberg-lab-b" data-page="iceberg-lab-b/tutorial.html">
+          <span class="nav-num">09</span>
+          <span>Iceberg Lab B</span>
+        </a>
+        <a href="#iceberg-lab-c" data-page="iceberg-lab-c/tutorial.html">
+          <span class="nav-num">10</span>
+          <span>Mini Ontology C</span>
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        원문:
+        <a href="https://www.palantir.com/docs/foundry/architecture-center/overview/" target="_blank" rel="noopener">
+          palantir.com/docs
+        </a>
+      </div>
+    </aside>
+
+    <main>
+      <iframe
+        id="content-frame"
+        class="content-frame"
+        src="official-architecture/overview.html"
+        title="Open Data Platform Lab 실습 문서"
+      ></iframe>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const frame = document.getElementById('content-frame');
+      const links = document.querySelectorAll('.nav a[data-page]');
+
+      function setActive(hash) {
+        let matched = false;
+        links.forEach(a => {
+          if (a.getAttribute('href') === hash) {
+            a.classList.add('active');
+            matched = true;
+          } else {
+            a.classList.remove('active');
+          }
+        });
+        if (!matched) {
+          // default first item
+          links[0].classList.add('active');
+        }
+      }
+
+      function loadFromHash() {
+        const hash = window.location.hash || '#overview';
+        const link = document.querySelector('.nav a[href="' + hash + '"]');
+        const page = link ? link.dataset.page : 'official-architecture/overview.html';
+        if (frame.getAttribute('src') !== page) {
+          frame.setAttribute('src', page);
+        }
+        setActive(hash);
+      }
+
+      links.forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const hash = a.getAttribute('href');
+          if (window.location.hash !== hash) {
+            window.location.hash = hash;
+          } else {
+            // same hash clicked → force reload
+            frame.setAttribute('src', a.dataset.page);
+          }
+        });
+      });
+
+      window.addEventListener('hashchange', loadFromHash);
+      loadFromHash();
+    })();
+  </script>
+</body>
+</html>

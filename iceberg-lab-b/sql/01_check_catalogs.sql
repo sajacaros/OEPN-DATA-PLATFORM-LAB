@@ -1,0 +1,2 @@
+SHOW CATALOGS;
+SHOW TABLES FROM postgresql.public;

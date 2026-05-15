@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iceberg Lab — 시나리오 B 튜토리얼 · Open Data Platform Lab</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    html { scroll-behavior: smooth; }
+
+    .tut-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .tut-sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: 100vh;
+      overflow-y: auto;
+      background: var(--bg-soft);
+      border-right: 1px solid var(--border);
+      padding: 28px 0;
+    }
+
+    .tut-sidebar-header {
+      padding: 0 22px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .tut-sidebar-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 4px 0;
+    }
+
+    .tut-sidebar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .tut-nav {
+      display: flex;
+      flex-direction: column;
+      padding: 6px 10px;
+      gap: 1px;
+    }
+
+    .tut-nav-section {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 14px 12px 6px;
+    }
+
+    .tut-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text-soft);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tut-nav a:hover {
+      background: rgba(37, 99, 235, 0.06);
+      color: var(--text);
+    }
+
+    .tut-nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+
+    .tut-nav-num {
+      display: inline-block;
+      min-width: 22px;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .tut-nav a.active .tut-nav-num { color: var(--accent); }
+
+    .tut-main { min-width: 0; }
+
+    .tut-step { scroll-margin-top: 20px; }
+
+    .tut-step h2 { margin-top: 56px; }
+
+    #overview.tut-step h2 { margin-top: 32px; }
+
+    .tut-step h3 {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 22px 0 8px;
+      border: none;
+      padding: 0;
+    }
+
+    .arch-map {
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 900px) {
+      .tut-shell { grid-template-columns: 1fr; }
+      .tut-sidebar {
+        position: static;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="tut-shell">
+    <aside class="tut-sidebar" aria-label="튜토리얼 step 네비게이션">
+      <div class="tut-sidebar-header">
+        <p class="tut-sidebar-tag">Iceberg Lab</p>
+        <p class="tut-sidebar-title">시나리오 B 튜토리얼</p>
+      </div>
+      <nav class="tut-nav">
+        <div class="tut-nav-section">목차</div>
+        <a href="#overview"><span class="tut-nav-num">00</span><span>개요</span></a>
+        <a href="#step1"><span class="tut-nav-num">01</span><span>서비스 기동</span></a>
+        <a href="#step2"><span class="tut-nav-num">02</span><span>원천 DB 조회</span></a>
+        <a href="#step3"><span class="tut-nav-num">03</span><span>Iceberg 데이터 제품</span></a>
+        <a href="#step4"><span class="tut-nav-num">04</span><span>스냅샷 + 카탈로그</span></a>
+        <a href="#step5"><span class="tut-nav-num">05</span><span>day2 append</span></a>
+        <a href="#step6"><span class="tut-nav-num">06</span><span>스키마 진화</span></a>
+        <a href="#step7"><span class="tut-nav-num">07</span><span>카탈로그 DB 관찰</span></a>
+        <a href="#step8"><span class="tut-nav-num">08</span><span>DuckDB 외부 조회</span></a>
+        <div class="tut-nav-section">부록</div>
+        <a href="#traps"><span class="tut-nav-num">B1</span><span>함정 노트</span></a>
+        <a href="#reset"><span class="tut-nav-num">B2</span><span>정리</span></a>
+      </nav>
+    </aside>
+
+    <main class="tut-main">
+      <article class="page">
+        <p class="breadcrumb">Open Data Platform Lab / <strong>시나리오 B 튜토리얼</strong></p>
+        <span class="page-tag">Lab · Scenario B</span>
+        <h1>Trino + Iceberg + PostgreSQL 공유 카탈로그</h1>
+        <p class="lede">
+          시나리오 A가 로컬 파일과 PyIceberg로 Iceberg 내부 구조를 만지는 실습이었다면,
+          시나리오 B는 운영 DB, 쿼리 엔진, 카탈로그, 오브젝트 스토리지, 외부 엔진을 한 번에 연결한다.
+          목표는 <strong>원천 운영 DB → Trino 연합 조회 → Iceberg 데이터 제품 → DuckDB 외부 조회</strong> 흐름을 손으로 확인하는 것이다.
+        </p>
+
+        <section id="overview" class="tut-step">
+          <h2>00. 개요</h2>
+
+          <p>
+            이 실습은 하나의 Docker Compose 안에 PostgreSQL, MinIO, Trino를 띄운다. PostgreSQL은 두 역할을 맡는다.
+            <code>ops_source</code>는 원천 운영 데이터베이스이고, <code>iceberg_catalog</code>는 Iceberg JDBC 카탈로그의
+            metadata pointer 저장소다. 실제 데이터 파일과 Iceberg metadata 파일은 MinIO의 <code>s3://iceberg/warehouse/</code>에 저장된다.
+          </p>
+
+          <div class="arch-map">
+            <pre><code>PostgreSQL
+  ├─ ops_source        -> stores, orders 원천 운영 데이터
+  └─ iceberg_catalog   -> Iceberg JDBC catalog metadata pointer
+
+MinIO
+  └─ s3://iceberg/warehouse/ -> Iceberg metadata + Parquet data files
+
+Trino
+  ├─ postgresql catalog -> ops_source federated query
+  ├─ catalogdb catalog  -> iceberg_catalog 내부 관찰
+  └─ iceberg catalog    -> Iceberg table 생성/쓰기/조회
+
+DuckDB
+  └─ Trino가 만든 같은 Iceberg table을 S3/MinIO에서 직접 읽음</code></pre>
+          </div>
+
+          <h3>학습 목표</h3>
+          <ul>
+            <li>운영 DB를 Trino catalog로 붙여 원천 데이터를 federated query로 읽기</li>
+            <li>원천 데이터를 집계해 Iceberg 데이터 제품 <code>iceberg.lab.store_sales</code>로 만들기</li>
+            <li>PostgreSQL JDBC 카탈로그가 실제 row가 아니라 metadata pointer를 저장한다는 것 확인하기</li>
+            <li>append와 schema evolution이 Iceberg snapshot으로 남는 것을 보기</li>
+            <li>DuckDB가 Trino를 거치지 않고 같은 Iceberg table을 직접 읽는 것 확인하기</li>
+          </ul>
+
+          <h3>사전 준비물</h3>
+          <ul>
+            <li>Docker + Docker Compose</li>
+            <li>Python 3.12 이상</li>
+            <li><code>iceberg-lab-b/requirements.txt</code> 설치용 가상환경</li>
+            <li>루트 <code>.env</code>의 <code>TRINO_BASE_URL=http://localhost:18080</code> (기본 포트를 쓰면 그대로 둔다)</li>
+          </ul>
+
+          <h3>환경 셋업</h3>
+          <pre><code>cd iceberg-lab-b
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+        </section>
+
+        <section id="step1" class="tut-step">
+          <h2>01. 서비스 기동</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            <code>docker compose up -d</code>로 PostgreSQL, MinIO, Trino를 띄우고 Trino가 응답할 때까지 기다린다.
+            준비가 끝나면 Trino catalog 목록을 출력한다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step1_start.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li><code>services are ready</code>가 출력된다.</li>
+            <li>Trino URL은 기본적으로 <code>http://localhost:18080</code>이다.</li>
+            <li>MinIO Console은 <code>http://localhost:9001</code>이고 계정은 <code>minioadmin / minioadmin</code>이다.</li>
+            <li><code>SHOW CATALOGS</code> 결과에 <code>postgresql</code>, <code>catalogdb</code>, <code>iceberg</code>가 보여야 한다.</li>
+          </ul>
+
+          <div class="callout note">
+            <div class="callout-icon">★</div>
+            <div class="callout-body">
+              <p>
+                이 단계에서 중요한 것은 "데이터 플랫폼은 DB 하나가 아니다"라는 감각이다. 원천 DB, 카탈로그 DB, 오브젝트 스토리지,
+                쿼리 엔진이 각자 다른 책임을 갖고 조합된다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="step2" class="tut-step">
+          <h2>02. Trino로 원천 DB 조회</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            Trino의 <code>postgresql</code> catalog를 통해 PostgreSQL <code>ops_source</code>의
+            <code>orders</code>, <code>stores</code> 테이블을 조회한다. 이 단계에서는 아직 Iceberg 테이블을 만들지 않는다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step2_query_source.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li><code>SHOW TABLES FROM postgresql.public</code> 결과에 <code>orders</code>, <code>stores</code>가 나온다.</li>
+            <li>조인 결과로 <code>business_day</code>, <code>order_id</code>, <code>region</code>, <code>store_name</code>, <code>product</code>, <code>qty</code>, <code>price</code>가 출력된다.</li>
+            <li>원천 데이터는 2026-05-10, 2026-05-11, 2026-05-12 세 날짜로 준비되어 있다.</li>
+          </ul>
+
+          <div class="callout note">
+            <div class="callout-icon">★</div>
+            <div class="callout-body">
+              <p>
+                여기서 Trino는 데이터를 복사하지 않는다. PostgreSQL을 catalog로 연결해 원천 시스템을 그 자리에서 읽는다.
+                이것이 "Any Data"의 가장 작은 형태다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="step3" class="tut-step">
+          <h2>03. Iceberg 데이터 제품 생성</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            <code>iceberg.lab</code> schema를 만들고, 2026-05-10 day1 원천 데이터를 집계해
+            <code>iceberg.lab.store_sales</code> 테이블을 생성한다. 테이블은 Parquet 포맷으로 MinIO warehouse에 저장된다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step3_create_data_product.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li>처음 실행하면 <code>created Iceberg data product: iceberg.lab.store_sales (day1)</code>가 출력된다.</li>
+            <li>이미 테이블이 있으면 <code>table already exists</code>가 출력되고 기존 테이블을 조회한다.</li>
+            <li>결과 컬럼은 <code>business_day</code>, <code>store_id</code>, <code>region</code>, <code>product</code>, <code>order_count</code>, <code>total_qty</code>, <code>revenue</code>다.</li>
+          </ul>
+
+          <div class="callout note">
+            <div class="callout-icon">★</div>
+            <div class="callout-body">
+              <p>
+                이 테이블은 원천 row를 그대로 복제한 것이 아니라, 운영 데이터를 분석 가능한 데이터 제품으로 집계한 결과다.
+                Trino가 쓰기를 수행하지만 저장 포맷은 Iceberg 표준이다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="step4" class="tut-step">
+          <h2>04. 스냅샷 + PostgreSQL 카탈로그 확인</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            Iceberg의 <code>store_sales$snapshots</code> metadata table을 조회하고, 동시에 PostgreSQL
+            <code>iceberg_catalog</code> 안의 JDBC catalog table을 확인한다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step4_snapshots_and_catalog.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li><code>Iceberg snapshots</code> 표에 <code>committed_at</code>, <code>snapshot_id</code>, <code>operation</code>, <code>summary</code>가 나온다.</li>
+            <li><code>catalogdb.public</code> 안에 <code>iceberg_tables</code>, <code>iceberg_namespace_properties</code>가 보여야 한다.</li>
+            <li><code>iceberg_tables</code>의 <code>metadata_location</code>에는 <code>s3://iceberg/warehouse/...</code> 아래 metadata JSON 위치가 들어간다.</li>
+          </ul>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <p>
+                PostgreSQL 카탈로그 DB에는 실제 매출 row가 없다. "현재 이 테이블의 metadata 파일이 어디인가"라는 포인터가 핵심이다.
+                실제 데이터와 metadata 파일은 MinIO warehouse에 있다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="step5" class="tut-step">
+          <h2>05. day2 append</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            2026-05-11 원천 데이터를 같은 방식으로 집계해 <code>iceberg.lab.store_sales</code>에 append한다.
+            쓰기가 발생하면 새 Iceberg snapshot이 생긴다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step5_append_day2.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li>처음 실행하면 <code>appended source day2 into Iceberg: 2026-05-11</code>가 출력된다.</li>
+            <li>이미 day2가 있으면 append를 건너뛰고 <code>skipped day2 append</code>가 출력된다.</li>
+            <li><code>Revenue by day and region</code> 결과에서 day1/day2, region별 매출 집계가 보인다.</li>
+          </ul>
+        </section>
+
+        <section id="step6" class="tut-step">
+          <h2>06. 스키마 진화 + day3 append</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            살아있는 Iceberg 테이블에 <code>campaign_id</code> 컬럼을 추가하고, 2026-05-12 day3 데이터를
+            <code>spring-promo</code> 캠페인 값과 함께 append한다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step6_schema_evolution_day3.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li>처음 실행하면 <code>added column: campaign_id</code>가 출력된다.</li>
+            <li>day3 append 후 <code>Campaign column after schema evolution</code> 결과가 나온다.</li>
+            <li>day1/day2 행의 <code>campaign_id</code>는 비어 있고, day3 행은 <code>spring-promo</code> 값을 가진다.</li>
+          </ul>
+
+          <div class="callout note">
+            <div class="callout-icon">★</div>
+            <div class="callout-body">
+              <p>
+                시나리오 A에서 본 스키마 진화가 여기서는 Trino 쓰기로 일어난다. 엔진은 달라졌지만 Iceberg의 원리는 같다.
+                새 컬럼을 추가해도 옛 Parquet 파일을 다시 쓰지 않는다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="step7" class="tut-step">
+          <h2>07. 카탈로그 DB 다시 관찰</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            원천 DB와 카탈로그 DB를 나란히 보고, append와 schema evolution 이후 metadata pointer와 snapshot 이력이 어떻게 바뀌었는지 확인한다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step7_postgres_catalog.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li><code>postgresql.public</code>에는 원천 테이블 <code>orders</code>, <code>stores</code>가 있다.</li>
+            <li><code>catalogdb.public</code>에는 Iceberg catalog용 테이블이 있다.</li>
+            <li><code>iceberg_tables</code>에서 <code>metadata_location</code>과 <code>previous_metadata_location</code>을 비교할 수 있다.</li>
+            <li><code>store_sales$snapshots</code>에는 create/append 작업들이 시간순으로 쌓인다.</li>
+          </ul>
+        </section>
+
+        <section id="step8" class="tut-step">
+          <h2>08. DuckDB로 Trino가 만든 Iceberg table 읽기</h2>
+
+          <h3>무엇을 하나</h3>
+          <p>
+            DuckDB에 <code>httpfs</code>, <code>iceberg</code> 확장을 로드하고 MinIO 접속 정보를 설정한 뒤,
+            Trino가 만든 Iceberg table을 직접 읽는다. 스크립트는 먼저 PostgreSQL 카탈로그에서
+            <code>metadata_location</code>을 읽고, 그 위치에서 table root를 계산해 DuckDB에 넘긴다.
+          </p>
+
+          <h3>명령</h3>
+          <pre><code>python step8_duckdb_read.py</code></pre>
+
+          <h3>이런 게 나와야 함</h3>
+          <ul>
+            <li><code>table path: s3://iceberg/warehouse/lab/store_sales-...</code> 형태의 경로가 출력된다.</li>
+            <li><code>DuckDB reads Trino-created Iceberg table</code> 결과에서 region별 매출 집계를 볼 수 있다.</li>
+            <li><code>DuckDB sees Iceberg snapshots</code> 결과에서 DuckDB도 같은 snapshot metadata를 읽는 것을 확인한다.</li>
+          </ul>
+
+          <div class="callout info">
+            <div class="callout-icon">i</div>
+            <div class="callout-body">
+              <div class="callout-title">핵심 장면</div>
+              <p>
+                DuckDB는 Trino에 질의하지 않는다. PostgreSQL 카탈로그 포인터와 MinIO의 Iceberg metadata/data 파일을 통해
+                같은 테이블을 직접 읽는다. 이것이 "Any Compute"의 실습 버전이다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="traps" class="tut-step">
+          <h2>부록 B1. 함정 노트</h2>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <div class="callout-title">1. PostgreSQL의 두 역할을 섞지 않기</div>
+              <p>
+                <code>ops_source</code>는 원천 운영 DB이고, <code>iceberg_catalog</code>는 Iceberg metadata pointer 저장소다.
+                둘 다 PostgreSQL이지만 데이터 플랫폼 안에서의 책임은 완전히 다르다.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <div class="callout-title">2. JDBC catalog table은 미리 초기화된다</div>
+              <p>
+                <code>postgres/init/03_init_iceberg_jdbc_catalog.sql</code>이
+                <code>iceberg_tables</code>, <code>iceberg_namespace_properties</code>를 만든다.
+                이 테이블이 없으면 Trino Iceberg JDBC catalog가 metadata pointer를 저장할 곳이 없다.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <div class="callout-title">3. MinIO credential은 데모용 고정값</div>
+              <p>
+                실습에서는 <code>minioadmin / minioadmin</code>을 쓴다. 실제 환경에서는 secret 관리와 권한 범위를 별도로 설계해야 한다.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-icon">!</div>
+            <div class="callout-body">
+              <div class="callout-title">4. idempotent step</div>
+              <p>
+                <code>step3</code>, <code>step5</code>, <code>step6</code>은 이미 처리된 테이블/날짜/컬럼이 있으면 건너뛰도록 되어 있다.
+                반복 실행해도 데모 데이터가 계속 불어나지 않게 하기 위한 장치다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="reset" class="tut-step">
+          <h2>부록 B2. 정리</h2>
+
+          <p>
+            컨테이너와 볼륨까지 모두 지우려면 아래 명령을 실행한다. PostgreSQL 데이터, MinIO bucket, Iceberg metadata/data 파일이 함께 삭제된다.
+          </p>
+
+          <pre><code>python step9_reset.py</code></pre>
+
+          <div class="page-nav">
+            <a href="../iceberg-lab/tutorial.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#iceberg-lab-a';return false;}}catch(e){}">
+              <div class="label">이전</div>
+              <div class="title">시나리오 A 튜토리얼</div>
+            </a>
+            <a href="../iceberg-lab-c/tutorial.html" onclick="try{if(window.parent&&window.parent!==window){window.parent.location.hash='#iceberg-lab-c';return false;}}catch(e){}">
+              <div class="label">다음</div>
+              <div class="title">시나리오 C 튜토리얼</div>
+            </a>
+          </div>
+        </section>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const links = document.querySelectorAll('.tut-nav a[href^="#"]');
+      const byHash = new Map();
+      links.forEach(a => byHash.set(a.getAttribute('href').slice(1), a));
+
+      const setActive = (id) => {
+        links.forEach(a => a.classList.remove('active'));
+        const active = byHash.get(id);
+        if (active) active.classList.add('active');
+      };
+
+      const sections = document.querySelectorAll('.tut-step[id]');
+      const observer = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.target.getBoundingClientRect().top - b.target.getBoundingClientRect().top);
+        if (visible.length > 0) setActive(visible[0].target.id);
+      }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+      sections.forEach(s => observer.observe(s));
+
+      if (window.location.hash) {
+        setActive(window.location.hash.slice(1));
+      } else {
+        setActive('overview');
+      }
+    })();
+  </script>
+</body>
+</html>
